@@ -1,0 +1,39 @@
+---
+- name: Old log file cleanup automation
+  hosts: servers
+  become: yes
+
+  tasks:
+    - name: Install python
+      apt:
+        name: python3
+        state: present 
+        update_cache: yes 
+
+    - name: create directories
+      file:
+        path: "{{ item }}"
+        state: directory
+        mode : "0755"
+      loop: 
+        - /opt/log-cleanup
+        - /opt/log-cleanup/test-logs
+        - /opt/log-cleanup/scripts
+        - /opt/log-cleanup/reports
+
+    - name: copy python script
+      copy:
+        src: ../scripts/log_cleanup.py
+        dest: /opt/log-cleanup/scripts/log_cleanup.py
+        mode: "0755"
+
+    - name:  Run python script
+      command: python3 scripts/log_cleanup.py
+      args:
+        chdir: /opt/log-cleanup
+    
+    - name: copy clanup report to lcal machine
+      fetch:
+        src: /opt/log-cleanup/reports/cleanup_report.txt
+        dest: "{{ playbook_dir }}/../reports/cleanup_report.txt"
+        flat: yes 
