@@ -19,9 +19,9 @@ for file_name in os.listdir(log_directory):
 
     if os.path.isfile(file_path) and file_name.endswith(".log"):
         modified_time = os.path.getmtime(file_path)
-        file_age_days = (current_date - modified_time)/ 86400
+        file_age = (current_date - modified_time)/ 86400
 
-        if file_age_days > days_limit:
+        if file_age > days_limit:
             os.remove(file_path)
             deleted_files.append(file_name)
         else:
@@ -42,11 +42,9 @@ if deleted_files:
 else:
     report += "No old log files found.\n"
 
-report_path = os.path.join(report_folder,"cleanup_report.txt"
-)
+report_path = os.path.join(report_folder,"cleanup_report.txt")
 
 with open(report_path, "w") as file:
     file.write(report)
 
 print(report)
-print(f"Report saved at : {report_path}")
